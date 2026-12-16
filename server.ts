@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
+import { claudeAccount } from "./account";
 
 const SYSTEM_PROMPT =
   "Follow the user's instructions exactly and reply with only the requested text.";
@@ -22,6 +23,7 @@ const INHERITED_SESSION_VARIABLES = [
 const MAX_RUN_MS = 15_000;
 // Enough to read why claude failed in a toast or a log line.
 const MAX_ERROR_CHARS = 300;
+const MS_PER_SECOND = 1000;
 
 const replySchema = z.object({ is_error: z.boolean(), result: z.string() });
 
@@ -133,7 +135,12 @@ export default async function plugin(bb: BbPluginApi) {
     displayName: `Claude (${model})`,
     complete: async (prompt, { signal }) => {
       const startedAt = Date.now();
+      const elapsed = () =>
+        `${((Date.now() - startedAt) / MS_PER_SECOND).toFixed(1)}s`;
       try {
+        const account = await claudeAccount(bb, prompt, signal);
+        const env = environment();
+        if (account !== null) env.CLAUDE_CONFIG_DIR = account;
         const result = await run(
           claudePath,
           [
@@ -155,25 +162,28 @@ export default async function plugin(bb: BbPluginApi) {
             SYSTEM_PROMPT,
           ],
           {
-            env: environment(),
+            env,
             input: prompt,
             signal: AbortSignal.any([signal, AbortSignal.timeout(MAX_RUN_MS)]),
             // claude takes seconds to exit after it answers.
             firstLine: true,
           },
         );
-        return readReply(result);
+        const text = readReply(result);
+        bb.log.info(
+          `answered in ${elapsed()} with ${env.CLAUDE_CONFIG_DIR ?? "the default Claude login"}`,
+        );
+        return text;
       } catch (error) {
         // bb records AI service failures only in the server log; repeat them
         // here so they show in `bb plugin logs claude-titles`.
-        const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
         if (signal.aborted) {
           bb.log.info(
-            `request stopped after ${seconds}s: bb stopped waiting (timeout or cancel)`,
+            `request stopped after ${elapsed()}: bb stopped waiting (timeout or cancel)`,
           );
         } else {
           bb.log.warn(
-            `request failed after ${seconds}s: ${error instanceof Error ? error.message : String(error)}`,
+            `request failed after ${elapsed()}: ${error instanceof Error ? error.message : String(error)}`,
           );
         }
         throw error;

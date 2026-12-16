@@ -1,5 +1,5 @@
 Pick a Claude model as the writer of your thread titles and commit messages,
-and keep that work on the Claude account you already use for Claude Code.
+and keep that work on the Claude account of each workspace.
 
 ## What you get
 

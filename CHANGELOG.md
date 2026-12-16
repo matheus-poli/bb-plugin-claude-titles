@@ -3,6 +3,9 @@
 ## This copy, on top of 0.2.1
 
 - Reply as soon as `claude` answers, without waiting for it to exit.
+- Answer on the Claude account of the thread's workspace, taken from the
+  Workspaces plugin, and refuse when the thread cannot be told. Log the account
+  and the time of each answer.
 
 ## 0.2.1 - 2026-12-04
 
