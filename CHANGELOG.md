@@ -6,6 +6,7 @@
 - Answer on the Claude account of the thread's workspace, taken from the
   Workspaces plugin, and refuse when the thread cannot be told. Log the account
   and the time of each answer.
+- Use Claude Haiku by default.
 
 ## 0.2.1 - 2026-12-04
 

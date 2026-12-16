@@ -4,10 +4,10 @@ and keep that work on the Claude account of each workspace.
 ## What you get
 
 - A new choice in Settings → AI services, named after the model, such as
-  "Claude (claude-sonnet-5-5)". Use it for thread titles, commit messages, or
+  "Claude (haiku)". Use it for thread titles, commit messages, or
   both, or leave a task on Automatic.
 - bb sends its own title and commit message prompts to it, and the model you
-  set (Claude Sonnet 5.5 by default) answers.
+  set (Claude Haiku by default) answers.
 - The service shows as not ready when the `claude` command cannot be found.
 - Failed requests, such as a missing login or an unknown model, are written to
   the plugin's log (`bb plugin logs claude-titles`).

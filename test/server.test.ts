@@ -166,7 +166,7 @@ describe("claude AI service", { timeout: 20_000 }, () => {
     const { harness, service } = await setup();
     expect(harness.inspection.registrations.aiServiceRegistrations).toHaveLength(1);
     expect(service.id).toBe("claude");
-    expect(service.displayName).toBe("Claude (claude-sonnet-5-5)");
+    expect(service.displayName).toBe("Claude (haiku)");
     expect(service.complete).toBeTypeOf("function");
     expect(service.transcribe).toBeUndefined();
   });

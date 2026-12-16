@@ -96,8 +96,9 @@ export default async function plugin(bb: BbPluginApi) {
     model: {
       type: "string",
       label: "Model",
-      description: "Claude model id used for titles and commit messages.",
-      default: "claude-sonnet-5-5",
+      description:
+        "Claude model alias or id used for titles and commit messages.",
+      default: "haiku",
     },
     claudePath: {
       type: "string",

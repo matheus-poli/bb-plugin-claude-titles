@@ -10,8 +10,8 @@ Have a Claude model name your threads and write your commit messages through Cla
 
 The plugin adds an AI service, "Claude (<model>)", that bb can use for thread
 titles and commit messages. bb sends its own prompts to it, and the Claude
-model you set (Claude Sonnet 5.5 by default) writes the answer through the
-Claude Code CLI on the machine that runs your bb server.
+model you set (Claude Haiku by default) writes the answer through the Claude
+Code CLI on the machine that runs your bb server.
 
 ## What this copy changes
 
@@ -25,13 +25,14 @@ Claude Code CLI on the machine that runs your bb server.
   keeps its title, when no thread matches or when threads of two accounts start
   with the same text. Commit messages and the **Test** button in Settings → AI
   services name no thread: they use the account of the workspace open in bb.
-- **Faster answers.** The plugin replies as soon as `claude` prints its answer.
-  The command takes 1 to 4 seconds more to exit, and bb waits eight in all.
+- **Faster answers.** Claude Haiku is the default, and the plugin replies as
+  soon as `claude` prints its answer. The command takes 1 to 4 seconds more to
+  exit, and bb waits eight in all.
 
 ## What you get
 
-- **A new AI service:** "Claude (claude-sonnet-5-5)" in Settings → AI
-  services, for thread titles, commit messages, or both.
+- **A new AI service:** "Claude (haiku)" in Settings → AI services, for thread
+  titles, commit messages, or both.
 - **Your own Claude accounts:** requests use the Claude Code login of the
   thread's workspace, or a route such as bb's Account Pooler.
 - **Any Claude model:** set the model id in the plugin settings.
@@ -60,8 +61,8 @@ From a clone of this repository:
     npm install
     bb plugin install path:/path/to/bb-plugin-claude-titles --yes
 
-Then pick "Claude (claude-sonnet-5-5)" for Thread titles and Commit messages
-in Settings → AI services, or from the CLI:
+Then pick "Claude (haiku)" for Thread titles and Commit messages in Settings →
+AI services, or from the CLI:
 
     bb settings ai-services set thread-title claude --plugin claude-titles
     bb settings ai-services set commit-message claude --plugin claude-titles
@@ -76,12 +77,12 @@ bb cloud.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `model` | `claude-sonnet-5-5` | Claude model id passed to `claude --model` |
+| `model` | `haiku` | Claude model alias or id passed to `claude --model` |
 | `claudePath` | `claude` | The Claude Code executable on the bb server machine |
 | `baseUrl` | empty | Optional `ANTHROPIC_BASE_URL`, such as the Account Pooler route; empty uses the Claude login of the workspace |
 | `authToken` | – | Optional `ANTHROPIC_AUTH_TOKEN` for that base URL (secret) |
 
-    bb plugin config claude-titles set model claude-haiku-5-5
+    bb plugin config claude-titles set model sonnet
     bb plugin reload claude-titles
 
 Settings are read when the plugin loads; reload it after a change. The
