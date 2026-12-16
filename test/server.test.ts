@@ -16,20 +16,28 @@ if (args[0] === "--version") {
 let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => (input += chunk));
+const answer = (result, is_error = false) =>
+  console.log(JSON.stringify({ type: "result", is_error, result }));
 process.stdin.on("end", () => {
   if (input.includes("fail")) {
-    console.error("Invalid API key");
+    answer("Not logged in · Please run /login", true);
     process.exit(1);
+  }
+  if (input.includes("silent")) return answer(" ");
+  if (input.includes("crash")) {
+    console.error("Segmentation fault");
+    process.exit(139);
   }
   if (input.includes("slow")) {
     setTimeout(() => {}, 60_000);
     return;
   }
+  if (input.includes("linger")) setTimeout(() => {}, 60_000);
   const env = {};
   for (const name of ["CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN"]) {
     env[name] = process.env[name] ?? null;
   }
-  console.log("  " + JSON.stringify({ args, input, env }) + "  ");
+  answer("  " + JSON.stringify({ args, input, env }) + "  ");
 });
 `;
 
@@ -94,6 +102,12 @@ describe("claude AI service", { timeout: 20_000 }, () => {
     });
   });
 
+  it("answers without waiting for claude to exit", async () => {
+    const { service } = await setup();
+    const reply = JSON.parse(await service.complete!("linger", options()));
+    expect(reply.input).toBe("linger");
+  });
+
   it("routes through the configured base URL and token", async () => {
     const { service } = await setup({ baseUrl: "http://127.0.0.1:9/pool", authToken: "test-token" });
     const reply = JSON.parse(await service.complete!("hi", options()));
@@ -104,10 +118,24 @@ describe("claude AI service", { timeout: 20_000 }, () => {
   it("rejects with claude's error and records it in the plugin log", async () => {
     const { harness, service } = await setup();
     await expect(service.complete!("please fail", options())).rejects.toThrow(
-      "claude exited with code 1: Invalid API key",
+      "Not logged in · Please run /login",
     );
     expect(harness.inspection.logEntries).toContainEqual(
-      expect.objectContaining({ level: "warn", message: expect.stringContaining("Invalid API key") }),
+      expect.objectContaining({ level: "warn", message: expect.stringContaining("Not logged in") }),
+    );
+  });
+
+  it("reports what claude printed when it dies without an answer", async () => {
+    const { service } = await setup();
+    await expect(service.complete!("crash", options())).rejects.toThrow(
+      "claude exited with code 139: Segmentation fault",
+    );
+  });
+
+  it("rejects an empty answer", async () => {
+    const { service } = await setup();
+    await expect(service.complete!("silent", options())).rejects.toThrow(
+      "claude answered with no text",
     );
   });
 

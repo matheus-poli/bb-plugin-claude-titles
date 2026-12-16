@@ -74,8 +74,9 @@ service name includes the model, so it changes after a reload.
 Each request runs `claude --print` once, in a temporary directory, with no
 tools, no MCP servers, no slash commands, no project or user settings, no
 saved session and low effort. bb's prompt goes in on stdin, and the trimmed
-reply comes back as the title or commit message. An empty reply or a non-zero
-exit counts as a failure.
+reply comes back as the title or commit message. The answer is one line of
+JSON, so the plugin reads it without waiting for the exit. An error that Claude
+reports, an empty reply, or an exit without an answer counts as a failure.
 
 Variables of a surrounding Claude Code session (such as `CLAUDECODE` and
 `CLAUDE_CODE_SESSION_ID`) are removed, so the run is independent of any

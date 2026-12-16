@@ -1,5 +1,9 @@
 # Changelog
 
+## This copy, on top of 0.2.1
+
+- Reply as soon as `claude` answers, without waiting for it to exit.
+
 ## 0.2.1 - 2026-12-04
 
 - README and marketplace listing in the shared plugin schema; screenshots of
